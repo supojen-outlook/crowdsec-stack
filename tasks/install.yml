@@ -1,0 +1,82 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# CrowdSec Security Engine - 安裝任務
+# 核心概念：行為分析 + 社群防禦
+# Agent 讀取 Nginx 日誌分析惡意行為，Bouncer 在網路層封鎖 IP
+
+- name: Install CrowdSec Security Engine
+  block:
+    # 第一步：安裝 CrowdSec Security Engine
+    - name: Download and install CrowdSec repository script
+      ansible.builtin.get_url:
+        url: https://install.crowdsec.net
+        dest: /tmp/install-crowdsec.sh
+        mode: '0755'
+
+    - name: Execute CrowdSec installation script
+      ansible.builtin.command: bash /tmp/install-crowdsec.sh
+      args:
+        creates: /etc/crowdsec/config.yaml
+
+    - name: Install crowdsec package
+      ansible.builtin.package:
+        name: crowdsec
+        state: present
+
+    # 第二步：安裝必要的 Collections
+    - name: Install required CrowdSec collections
+      ansible.builtin.command: cscli collections install {{ item }}
+      loop: "{{ crowdsec_required_collections }}"
+      register: required_collections
+      changed_when: "'already installed' not in required_collections.stderr"
+      notify: Reload crowdsec
+
+    # 第三步：安裝可選 Collections (根據設定)
+    - name: Install optional CrowdSec collections
+      ansible.builtin.command: cscli collections install crowdsecurity/{{ item.key }}
+      loop: "{{ crowdsec_install_collections | dict2items }}"
+      when: item.value | bool
+      register: optional_collections
+      changed_when: "'already installed' not in optional_collections.stderr"
+      notify: Reload crowdsec
+
+    # 第四步：安裝 Bouncer (防火牆執行者)
+    - name: 安裝 CrowdSec nftables 版本 Bouncer
+      ansible.builtin.apt:
+        name: crowdsec-firewall-bouncer-nftables
+        state: present
+        update_cache: true
+
+    - name: 確保 nftables 服務已啟動並開機執行
+      ansible.builtin.systemd:
+        name: nftables
+        state: started
+        enabled: true
+
+    # 配置 acquis.yaml 確保讀取 Nginx 日誌
+    - name: Configure CrowdSec to read Nginx logs
+      ansible.builtin.template:
+        src: acquis.yaml.j2
+        dest: /etc/crowdsec/acquis.yaml
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload crowdsec
+
+    # 確保服務啟動並啟用
+    - name: Start and enable CrowdSec service
+      ansible.builtin.systemd:
+        name: crowdsec
+        state: started
+        enabled: true
+
+    - name: Start and enable CrowdSec firewall bouncer
+      ansible.builtin.systemd:
+        name: crowdsec-firewall-bouncer
+        state: started
+        enabled: true
+
+  rescue:
+    - name: CrowdSec installation failed
+      ansible.builtin.debug:
+        msg: "CrowdSec installation encountered an error. Please check system logs."

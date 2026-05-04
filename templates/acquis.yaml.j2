@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# 自動生成，請勿手動修改
+
+{% if crowdsec_install_collections.nginx | bool %}
+# 監控所有網站流量 (對應 nginx collection)
+filenames:
+  - /var/log/nginx/*.log
+labels:
+  type: nginx
+---
+{% endif %}
+
+# 監控所有系統與登入事件 (對應 sshd, linux, sudo 等 collections)
+filenames:
+  - /var/log/auth.log
+  - /var/log/syslog
+labels:
+  type: syslog
+{% if crowdsec_install_collections.postgresql | bool %}
+---
+# 監控資料庫 (對應 postgresql collection)
+# 根據 PostgreSQL 配置：log_directory = '/var/log/pgsql', log_filename = '%Y-%m-%d_%H%M%S.log'
+filenames:
+  - /var/log/pgsql/*.log
+labels:
+  type: postgres
+{% endif %}

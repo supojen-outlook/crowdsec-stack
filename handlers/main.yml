@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# handlers file for crowdsec_stack
+
+- name: Reload crowdsec
+  ansible.builtin.systemd:
+    name: crowdsec
+    state: reloaded

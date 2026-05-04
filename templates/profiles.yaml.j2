@@ -1,0 +1,24 @@
+# /etc/crowdsec/profiles.yaml - 由 Ansible 自動管理
+name: default_ip_remediation
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip"
+
+decisions:
+  - type: ban
+    duration: 4h
+
+# --- 動態通知區塊 ---
+{% if crowdsec_install_notifications.discord or crowdsec_install_notifications.telegram or crowdsec_install_notifications.file %}
+notifications:
+{% if crowdsec_install_notifications.discord | bool %}
+  - discord_default
+{% endif %}
+{% if crowdsec_install_notifications.telegram | bool %}
+  - telegram_default
+{% endif %}
+{% if crowdsec_install_notifications.file | bool %}
+  - file_default
+{% endif %}
+{% endif %}
+
+on_success: break

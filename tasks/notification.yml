@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# CrowdSec 通知功能安裝與配置任務
+# 支援 Discord、Telegram 和檔案通知
+
+- name: Install and configure CrowdSec notifications
+  block:
+    # 第一步：部署通知配置檔案
+    - name: Deploy Discord notification configuration
+      ansible.builtin.template:
+        src: http.yaml.j2
+        dest: /etc/crowdsec/notifications/http.yaml
+        owner: root
+        group: root
+        mode: '0644'
+      when: crowdsec_install_notifications.discord | bool
+      notify: Reload crowdsec
+
+    - name: Deploy Telegram notification configuration
+      ansible.builtin.template:
+        src: telegram.yaml.j2
+        dest: /etc/crowdsec/notifications/telegram.yaml
+        owner: root
+        group: root
+        mode: '0644'
+      when: crowdsec_install_notifications.telegram | bool
+      notify: Reload crowdsec
+
+    - name: Deploy file notification configuration
+      ansible.builtin.template:
+        src: file.yaml.j2
+        dest: /etc/crowdsec/notifications/file.yaml
+        owner: root
+        group: root
+        mode: '0644'
+      when: crowdsec_install_notifications.file | bool
+      notify: Reload crowdsec
+
+    # 第二步：更新 profiles.yaml 整合通知
+    - name: Deploy CrowdSec profiles configuration
+      ansible.builtin.template:
+        src: profiles.yaml.j2
+        dest: /etc/crowdsec/profiles.yaml
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload crowdsec
+
+    # 第三步：測試通知配置
+    - name: Test Discord notification
+      ansible.builtin.command: cscli notifications test discord_default
+      when: crowdsec_install_notifications.discord | bool and crowdsec_discord_webhook_url | length > 0
+      register: discord_test
+      failed_when: false
+      changed_when: false
+
+    - name: Test Telegram notification
+      ansible.builtin.command: cscli notifications test telegram_default
+      when: crowdsec_install_notifications.telegram | bool and crowdsec_telegram_bot_token | length > 0
+      register: telegram_test
+      failed_when: false
+      changed_when: false
+
+    - name: Test file notification
+      ansible.builtin.command: cscli notifications test file_default
+      when: crowdsec_install_notifications.file | bool
+      register: file_test
+      failed_when: false
+      changed_when: false
+
+    # 顯示測試結果
+    - name: Display notification test results
+      ansible.builtin.debug:
+        msg: |
+          通知測試結果：
+          {% if crowdsec_install_notifications.discord | bool %}
+          Discord: {{ '✅ 成功' if discord_test.rc == 0 else '❌ 失敗 - 請檢查 webhook_url 配置' }}
+          {% endif %}
+          {% if crowdsec_install_notifications.telegram | bool %}
+          Telegram: {{ '✅ 成功' if telegram_test.rc == 0 else '❌ 失敗 - 請檢查 bot_token 和 chat_id 配置' }}
+          {% endif %}
+          {% if crowdsec_install_notifications.file | bool %}
+          File: {{ '✅ 成功' if file_test.rc == 0 else '❌ 失敗 - 請檢查檔案路徑權限' }}
+          {% endif %}
+
+  rescue:
+    - name: Notification configuration failed
+      ansible.builtin.debug:
+        msg: "CrowdSec notification configuration encountered an error. Please check system logs and configuration parameters."

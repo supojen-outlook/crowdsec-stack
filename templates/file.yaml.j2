@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# CrowdSec 檔案通知配置
+# 檔案位置: /etc/crowdsec/notifications/file.yaml
+
+{% if crowdsec_install_notifications.file | bool %}
+type: file
+name: file_default
+log_level: info
+log_path: "{{ crowdsec_file_log_path }}"
+format: |
+  {{range . -}}
+  {"time": "{{.StopAt}}", "ip": "{{.Source.Value}}", "scenario": "{{.Scenario}}", "duration": "{{.Decisions | index 0 | (index . 0).Duration}}"}
+  {{end -}}
+rotate:
+  enabled: true
+  max_size: 10
+  max_files: 5
+{% endif %}

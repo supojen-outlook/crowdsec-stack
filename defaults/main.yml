@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: BSD-3-Clause
+---
+# defaults file for crowdsec_stack
+
+# CrowdSec Collections 安裝控制
+crowdsec_install_collections:
+  nginx: true           # crowdsecurity/nginx (Web 伺服器防護)
+  postgresql: false     # crowdsecurity/postgresql (資料庫防護)
+  whitelist_good_bots: false  # crowdsecurity/whitelist-good-bots (白名單好機器人)
+
+# 必要的 collections (總是安裝)
+crowdsec_required_collections:
+  - crowdsecurity/linux    # Linux 系統防護
+  - crowdsecurity/sshd     # SSH 服務防護
+
+# 通知功能安裝控制
+crowdsec_install_notifications:
+  discord: false     # Discord 通知
+  telegram: false    # Telegram 通知
+  file: false        # 檔案通知
+
+# 通知功能配置參數
+crowdsec_discord_webhook_url: ""  # Discord Webhook URL (建議使用 Ansible Vault)
+crowdsec_telegram_bot_token: ""   # Telegram Bot Token (建議使用 Ansible Vault)
+crowdsec_telegram_chat_id: ""     # Telegram Chat ID (建議使用 Ansible Vault)
+crowdsec_file_log_path: "/var/log/crowdsec_alerts.json"  # 檔案通知儲存路徑
