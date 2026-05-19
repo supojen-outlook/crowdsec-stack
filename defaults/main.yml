@@ -4,9 +4,9 @@
 
 # CrowdSec Collections 安裝控制
 crowdsec_install_collections:
-  nginx: true           # crowdsecurity/nginx (Web 伺服器防護)
-  postgresql: false     # crowdsecurity/postgresql (資料庫防護)
-  whitelist_good_bots: false  # crowdsecurity/whitelist-good-bots (白名單好機器人)
+  nginx: true                    # crowdsecurity/nginx (Web 伺服器防護)
+  postgresql: false              # crowdsecurity/postgresql (資料庫防護)
+  whitelist-good-actors: false   # crowdsecurity/whitelist-good-actors (白名單好機器人)
 
 # 必要的 collections (總是安裝)
 crowdsec_required_collections:

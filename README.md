@@ -46,7 +46,7 @@
 |-----------|--------|------|
 | `crowdsec_install_collections.nginx` | `true` | 是否安裝 nginx collection (Web 伺服器防護) |
 | `crowdsec_install_collections.postgresql` | `false` | 是否安裝 postgresql collection (資料庫防護) |
-| `crowdsec_install_collections.whitelist_good_bots` | `false` | 是否安裝 whitelist-good-bots collection (白名單好機器人) |
+| `crowdsec_install_collections.whitelist_good_actors` | `false` | 是否安裝 whitelist-good-actors collection (白名單好機器人) |
 
 **必要 Collections** (無法關閉)：
 - `crowdsecurity/linux` - Linux 系統日誌分析
@@ -82,7 +82,7 @@
     crowdsec_install_collections:
       nginx: true
       postgresql: true
-      whitelist_good_bots: true
+      whitelist_good_actors: true
   roles:
     - crowdsec_stack
 ```
@@ -95,7 +95,7 @@
     crowdsec_install_collections:
       nginx: false
       postgresql: false
-      whitelist_good_bots: false
+      whitelist_good_actors: false
   roles:
     - crowdsec_stack
 ```
@@ -108,7 +108,7 @@
     crowdsec_install_collections:
       nginx: true
       postgresql: true
-      whitelist_good_bots: false
+      whitelist_good_actors: false
   roles:
     - crowdsec_stack
 ```
@@ -121,7 +121,7 @@
     crowdsec_install_collections:
       nginx: true
       postgresql: true
-      whitelist_good_bots: true
+      whitelist_good_actors: true
     crowdsec_install_notifications:
       discord: true
       telegram: true
