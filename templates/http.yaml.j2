@@ -14,6 +14,6 @@ headers:
 format: |
   {
     "username": "CrowdSec-Guard",
-    "content": "🚨 **[CrowdSec 告警]**\n{{range . -}} {{range .Decisions -}} **IP:** `{{.Value}}` \n**原因:** `{{.Scenario}}` \n**時長:** `{{.Duration}}` \n{{end -}} {{end -}}"
+    "content": "🚨 **[CrowdSec 告警]**\n{% raw %}{{range . -}} {{range .Decisions -}} **IP:** `{{.Value}}` \n**原因:** `{{.Scenario}}` \n**時長:** `{{.Duration}}` \n{{end -}} {{end -}}{% endraw %}"
   }
 {% endif %}

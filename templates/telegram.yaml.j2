@@ -14,6 +14,6 @@ headers:
 format: |
   {
     "chat_id": "{{ crowdsec_telegram_chat_id }}",
-    "text": "🛡️ **CrowdSec 報告：**\n{{range . -}} {{range .Decisions -}} 🚫 封鎖 IP: {{.Value}}\n📋 原因: {{.Scenario}}\n⏰ 時間: {{.Duration}}\n{{end -}} {{end -}}"
+    "text": "🛡️ **CrowdSec 報告：**\n{% raw %}{{range . -}} {{range .Decisions -}} 🚫 封鎖 IP: {{.Value}}\n📋 原因: {{.Scenario}}\n⏰ 時間: {{.Duration}}\n{{end -}} {{end -}}{% endraw %}"
   }
 {% endif %}
