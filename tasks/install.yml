@@ -33,7 +33,7 @@
 
     # 第三步：安裝可選 Collections (根據設定)
     - name: Install optional CrowdSec collections
-      ansible.builtin.command: cscli collections install crowdsecurity/{{ item.key }}
+      ansible.builtin.command: cscli collections install crowdsecurity/{{ item.key | replace('_', '-') }}
       loop: "{{ crowdsec_install_collections | dict2items }}"
       when: item.value | bool
       register: optional_collections
